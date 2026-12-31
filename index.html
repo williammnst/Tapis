@@ -148,6 +148,10 @@ dialog{border:0;border-radius:22px;background:var(--cream);color:var(--ink);widt
 
 .cm{font-weight:800;font-size:clamp(17px,5vmin,42px);line-height:1.2;color:var(--gold);min-height:1.2em}.cm+*{margin-top:0}
 .lane svg.fell{animation:none;transform:rotate(90deg)}.lane svg.slp{animation:tilt 2s infinite;opacity:.6}.lane svg.fast{animation-duration:.07s}
+.tx{display:grid;grid-gap:12px;width:100%;max-width:440px}.tx textarea{width:100%;border:0;border-radius:14px;padding:14px;background:var(--cream);color:var(--ink);font:700 19px/1.35 Archivo,Arial;resize:none}
+.dw{width:86vw;height:86vw;max-width:46vh;max-height:46vh;background:var(--cream);border-radius:16px;touch-action:none;margin-bottom:12px}.tvd{width:68vmin;height:68vmin;background:var(--cream);border-radius:18px;box-shadow:0 0 0 5px var(--gold)}
+.ans{display:grid;grid-gap:9px;width:100%;max-width:1100px}.ans p{background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 18px;font-weight:800;font-size:clamp(16px,4.6vmin,40px);line-height:1.2;animation:pop .4s backwards;overflow-wrap:anywhere}.ans p:nth-child(2){animation-delay:.2s}.ans p:nth-child(3){animation-delay:.4s}.ans p:nth-child(4){animation-delay:.6s}.ans p:nth-child(n+5){animation-delay:.8s}.ans b{color:#b3122d;margin-left:14px}
+.gau{width:76vmin;max-width:44vw}#ndl{transform-origin:100px 100px;transition:transform .22s}
 .arena{display:flex;align-items:flex-end;justify-content:center;width:100%}.fgt{width:36%;max-width:360px;text-align:center;font:400 5vmin/1.2 "Alfa Slab One",serif;transition:transform .16s}.fgt svg{display:block;margin:8px auto 0;height:38vmin;width:28vmin;animation:bob .35s infinite alternate}.arena.sm svg{height:20vmin;width:15vmin}.f1 svg{transform:scaleX(-1)}.vsb{font:400 10vmin/1 "Alfa Slab One",serif;color:var(--gold);padding:0 2vw 8vmin}.hp{height:3.4vmin;background:#0006;border:3px solid #fff;border-radius:20px;overflow:hidden}.hp i{display:block;height:100%;background:linear-gradient(#7dff9b,#19a463);transition:width .3s}
 .f0.atk{transform:translateX(16vw) rotate(14deg)}.f1.atk{transform:translateX(-16vw) rotate(-14deg)}.hit svg{animation:hit .3s}@keyframes hit{0%{opacity:.2;transform:scale(1.3,.6)}60%{opacity:1;transform:scale(.8,1.2) rotate(15deg)}}.ko svg{animation:none;transform:rotate(90deg) translateX(20%);opacity:.6}.win svg{animation:jump .3s infinite alternate}
 .sky{position:relative;width:100%;max-width:1000px;height:44vh;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 80% 20%,#fff 0 3px,transparent 4px),radial-gradient(circle at 20% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 55% 15%,#fff 0 2px,transparent 3px),linear-gradient(#1b1440,#7a1f5c 70%,#e0573f);box-shadow:0 0 0 4px var(--gold)}.rk{position:absolute;left:6%;bottom:0;width:22vmin;height:22vmin;transition:left .1s linear,bottom .1s linear}.rk svg{width:100%;height:100%;animation:sh .1s infinite alternate}.sky .cm{position:absolute;top:8px;left:12px;right:12px;font-size:4vmin}.stage .mult{font-size:15vmin;color:var(--gold)}
@@ -275,6 +279,76 @@ var __objRest = (source, exclude) => {
       }
     });
   }, ctl2 = function(el, o, cb, live2) {
+    if (o.k === "txt") {
+      el.innerHTML = '<form class="tx"><textarea id="tx" maxlength="70" rows="3" placeholder="Écris ici…" aria-label="Ta réponse"></textarea><button class="go">Envoyer</button></form>';
+      el.firstChild.onsubmit = (e) => {
+        e.preventDefault();
+        const v = el.querySelector("textarea").value.trim().slice(0, 70);
+        if (v) {
+          document.activeElement.blur();
+          cb(v);
+        }
+      };
+      return;
+    }
+    if (o.k === "draw") {
+      el.innerHTML = '<canvas class="dw" width="600" height="600"></canvas><div class="btns"></div>';
+      const c = el.firstChild, x = c.getContext("2d"), P2 = [];
+      let sent2 = 0, d = 0, l = null;
+      x.lineWidth = 12;
+      x.lineCap = x.lineJoin = "round";
+      x.strokeStyle = "#2a0a10";
+      const at = (e) => {
+        const r = c.getBoundingClientRect(), k = (a, b2) => Math.max(0, Math.min(100, Math.round(a / b2 * 1e3) / 10));
+        return [k(e.clientX - r.left, r.width), k(e.clientY - r.top, r.height)];
+      }, seg = (a, b2) => {
+        x.beginPath();
+        x.moveTo(a[0] * 6, a[1] * 6);
+        x.lineTo(b2[0] * 6 + 0.1, b2[1] * 6);
+        x.stroke();
+      };
+      c.onpointerdown = (e) => {
+        e.preventDefault();
+        d = 1;
+        l = at(e);
+        P2.push(...l);
+        seg(l, l);
+      };
+      c.onpointermove = (e) => {
+        if (!d) return;
+        const p = at(e);
+        if (Math.abs(p[0] - l[0]) + Math.abs(p[1] - l[1]) < 1.6) return;
+        seg(l, p);
+        l = p;
+        P2.push(...p);
+      };
+      const up = () => {
+        if (d) {
+          d = 0;
+          P2.push(-1, -1);
+        }
+      };
+      c.onpointerup = c.onpointercancel = c.onpointerleave = up;
+      let n = 0;
+      const tm = setInterval(() => {
+        if (!c.isConnected) return clearInterval(tm);
+        if (++n % 8 === 0) sent2 = Math.max(0, sent2 - 80);
+        while (P2.length > sent2) {
+          const p = P2.slice(sent2, sent2 + 200);
+          live2 && live2({ s: sent2, p });
+          sent2 += p.length;
+        }
+      }, 220);
+      const b = el.lastChild;
+      o.b.forEach((q2) => {
+        const t = document.createElement("button");
+        t.className = q2[2] || "";
+        t.textContent = q2[1];
+        t.onclick = () => cb(q2[0]);
+        b.appendChild(t);
+      });
+      return;
+    }
     if (o.k === "tap") {
       el.innerHTML = '<button class="rx" disabled>Prêt…</button>';
       const b = el.firstChild;
@@ -415,7 +489,7 @@ var __objRest = (source, exclude) => {
     save();
     turn();
   }, hostMsg2 = function(o) {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     if (!S) return;
     if (!o) {
       strip2();
@@ -460,8 +534,12 @@ var __objRest = (source, exclude) => {
       if (!S.on) lob2();
     }
     if (o.k === "a" && S.on && o.c === C.id && C.cb && C.who.includes(i) && okv(__spreadValues(__spreadValues({}, C), (_c = C.by) == null ? void 0 : _c[i]), o.v)) C.cb(i, o.v);
+    if (o.k === "drw") {
+      if (S.on && C.k === "draw" && C.who.includes(i)) (_d = C.dr) == null ? void 0 : _d.call(C, o);
+      return;
+    }
     if (o.k === "tap") {
-      if (S.on && C.k === "tap" && C.who.includes(i) && Number.isFinite(o.v)) (_d = C.live) == null ? void 0 : _d.call(C, i, o.v);
+      if (S.on && C.k === "tap" && C.who.includes(i) && Number.isFinite(o.v)) (_e = C.live) == null ? void 0 : _e.call(C, i, o.v);
       return;
     }
     if (o.k === "gift" && S.on && !gifts.has(o.u)) {
@@ -609,7 +687,7 @@ var __objRest = (source, exclude) => {
         hello({ k: "a", c: c.id, v });
         shown = "";
         pst2();
-      }, (v) => hello({ k: "tap", v }));
+      }, (v) => hello(typeof v === "object" ? __spreadValues({ k: "drw" }, v) : { k: "tap", v }));
       return;
     }
     el.innerHTML = "<h2>".concat(E(c.id in sent && c.who.length ? "C’est noté" : c.t || "Regarde la télé"), "</h2>").concat(c.ps && !c.who.length || c.s ? '<p class="txt">'.concat(E(c.s || c.ps), "</p>") : "").concat(linesH(c.lines), '<div class="rank">').concat(st.p.map((p, j) => __spreadProps(__spreadValues({}, p), { j })).sort((a, b) => b.c - a.c).map((p) => '<div class="'.concat(p.j === st.cur ? "on" : "", '"><span>').concat(E(p.n), "</span><span>").concat(p.c, "</span></div>")).join(""), "</div>").concat(st.ru.length ? '<div class="rules"><b>Règles en cours</b>'.concat(st.ru.map((r) => "<div>".concat(E(r), "</div>")).join(""), "</div>") : "");
@@ -707,6 +785,11 @@ var __objRest = (source, exclude) => {
   const CHANTE = ["amour", "nuit", "soleil", "danser", "boire", "cœur", "Paris", "fête", "mer", "étoile", "bébé", "pleurer", "argent", "été", "dimanche", "vie", "folle", "ville", "feu", "jamais", "ami", "pluie", "chanter", "roi", "rêve"];
   const SCENE = [["Un pirate", "Un présentateur du JT", "Une mamie rebelle", "Un vampire", "Un coach sportif", "Un président", "Un croupier louche", "Un cow-boy", "Un influenceur", "Un extraterrestre", "Un chef étoilé", "Un prof de maths"], ["qui commande un kebab", "qui drague au bar", "qui a perdu ses clés", "qui vend une voiture", "qui rompt au téléphone", "qui passe un entretien", "qui découvre le casino", "qui rate son permis", "qui fait un discours de mariage", "qui rencontre sa belle-mère", "qui se plaint au restaurant", "qui cherche les toilettes"], ["en pleurant", "en chuchotant", "au ralenti", "en rappant", "avec un accent russe", "très en colère", "comme à l’opéra", "avec le hoquet", "en étant mort de rire", "sans dire la lettre A", "comme un robot", "en étant très amoureux"]];
   const PARIP = ["Faire un bottle flip réussi en trois essais.", "Tenir 30 secondes sur un pied, yeux fermés.", "Mettre un bouchon dans un verre à deux mètres, en cinq essais.", "Ne pas cligner des yeux pendant 25 secondes.", "Dire dix fois « panier, piano » très vite sans se tromper.", "Faire rire {x} en 20 secondes sans le toucher.", "Toucher son nez avec sa langue.", "Siffler un air connu en entier sans rire.", "Tenir une cuillère en équilibre sur son nez 10 secondes.", "Citer 12 villes françaises en 20 secondes.", "Se lever du sol sans utiliser les mains.", "Faire le tour de la pièce un livre sur la tête.", "Compter de 50 à 0 de trois en trois sans erreur.", "Tenir une minute sans sourire pendant que tout le monde le chauffe.", "Construire un château de cartes à deux étages en 60 secondes.", "Écrire son prénom lisiblement de la mauvaise main.", "Deviner l’heure exacte à deux minutes près, sans regarder.", "Battre {x} au bras de fer."];
+  const QUIP = ["La pire phrase à dire à un premier rendez-vous :", "Le pire nom pour un bar :", "Ce que le barman pense vraiment de nous :", "La pire résolution pour la nouvelle année :", "Le pire truc à crier dans un avion :", "Le vrai titre du film de ma vie :", "La pire chose à dire à sa belle-mère :", "Un cocktail qui porterait mon nom s’appellerait :", "Le pire cadeau d’anniversaire :", "Ce que je dirais au président si j’avais 10 secondes :", "Le pire slogan pour une marque de bière :", "La pire excuse pour arriver en retard au boulot :", "Ce qu’on trouve au fond de ma poche après une soirée :", "Le pire message à recevoir à 3 h du matin :", "Le pire prénom pour un chien :", "La règle n° 1 de notre groupe :", "Ce que ma mère dirait si elle nous voyait :", "Le pire discours de témoin commence par :", "Un nouveau sport olympique :", "Le pire surnom à donner à son patron :"];
+  const CONFESS = ["Écris le truc le plus débile que tu as fait en soirée.", "Écris un mensonge que tu as raconté à quelqu’un d’ici.", "Écris ta pire honte.", "Écris un truc que tu aimes en secret et que tu n’assumes pas.", "Écris la chose la plus bête que tu as achetée.", "Écris ta peur la plus ridicule.", "Écris ta pire excuse pour annuler un plan.", "Écris le truc le plus dégoûtant que tu as mangé.", "Écris un talent inutile ou une habitude bizarre.", "Écris la pire chose que tu as cassée sans le dire."];
+  const DESSIN = ["un kebab", "une girafe", "la tour Eiffel", "un sumo", "un DJ", "une raclette", "un requin", "un cactus", "un vampire", "un hamster", "un barbecue", "un pingouin", "une gueule de bois", "un karaoké", "un tapis volant", "une licorne", "un coiffeur", "un casino", "un escargot", "un pirate", "une trottinette", "un feu d’artifice", "un père Noël", "un sous-marin", "une poule", "un parachute", "un dentiste", "un camping"];
+  const MYTHO = ["As-tu déjà espionné le téléphone de quelqu’un ?", "Trouves-tu que {x} chante bien ?", "Es-tu le plus beau de la table ?", "As-tu déjà fait semblant d’avoir lu un message plus tard ?", "As-tu déjà stalké quelqu’un ici sur les réseaux ?", "Te laves-tu toujours les mains ?", "Prêterais-tu 1 000 € à {x} ?", "As-tu déjà dit du mal de {x} ?", "Est-ce que tu tiens vraiment l’alcool ?", "As-tu déjà pété en accusant quelqu’un d’autre ?", "Es-tu un bon conducteur ?", "As-tu déjà pleuré à cause d’un jeu vidéo ou d’un match ?", "Aimes-tu vraiment tes collègues ?", "As-tu triché une seule fois ce soir ?", "Es-tu content d’être assis à côté de tes voisins ?", "As-tu déjà remis des chaussettes sales ?"];
+  const CRIME = ["d’avoir fini les chips sans prévenir personne.", "d’avoir mis une chanson nulle et de l’avoir assumée.", "de répondre « j’arrive » alors qu’il est sous la douche.", "de complot avec la banque du casino.", "d’avoir mangé la part de {x}.", "de boire moins que ce qu’il prétend.", "d’avoir liké une photo de 2014 à 3 h du matin.", "de rire à ses propres blagues.", "d’avoir laissé 1 % de papier toilette sur le rouleau.", "de danser comme un poulet sans permis.", "d’avoir raconté la même histoire quatre fois.", "de trafic illégal de cacahuètes.", "d’avoir oublié l’anniversaire de {x}.", "de dire « un dernier et j’y vais » depuis 2019.", "d’avoir mis du ketchup sur des pâtes carbo.", "d’usurpation d’identité de quelqu’un de drôle."];
   const VITE = ["Touchez du bois !", "Main sur la tête !", "Debout !", "Touchez quelque chose de rouge !", "Une main sous la table !", "Fermez les yeux !", "Levez un pied !", "Pouce sur le front !", "Topez la main de quelqu’un !", "Levez votre verre !", "Touchez votre genou gauche !", "Croisez les bras !", "Faites le poirier… non, faites un cœur avec les mains !", "Tirez la langue !", "Touchez vos deux oreilles !", "Imitez une poule !", "Touchez le sol !", "Montrez vos dents !"];
   const face = (x, y) => '<g fill="#2a0a10"><circle cx="'.concat(x - 6, '" cy="').concat(y, '" r="4.6" fill="#fff"/><circle cx="').concat(x + 6, '" cy="').concat(y, '" r="4.6" fill="#fff"/><circle cx="').concat(x - 5, '" cy="').concat(y, '" r="2.3"/><circle cx="').concat(x + 7, '" cy="').concat(y, '" r="2.3"/></g><path d="M').concat(x - 5, " ").concat(y + 8, 'q5 6 10 0" fill="none" stroke="#2a0a10" stroke-width="2.4" stroke-linecap="round"/>');
   const legs = (x, y) => '<path d="M'.concat(x - 7, " ").concat(y, "v9h-5M").concat(x + 7, " ").concat(y, 'v9h5" fill="none" stroke="#2a0a10" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>');
@@ -851,7 +934,7 @@ var __objRest = (source, exclude) => {
     } });
     tv2(o);
     const w = who.filter(onl), el = $("ctl");
-    ctl2(el, o, (v) => {
+    ctl2(el, o.k === "draw" ? { b: o.b } : o, (v) => {
       var _a;
       return (_a = C.cb) == null ? void 0 : _a.call(C, who[0], v);
     });
@@ -983,7 +1066,7 @@ var __objRest = (source, exclude) => {
     if (!ok.length) ok = ["roulette"];
     const f = ok.filter((k) => !S.recent.includes(k));
     if (f.length > 3) ok = f;
-    const PR = ["course", "baston", "fusee", "plinko", "saut", "bonneteau", "corde", "paripote", "roulette"], pf = mix(ok.filter((k) => PR.includes(k))).slice(0, 4), L = mix([...pf, ...mix(ok.filter((k) => !pf.includes(k))).slice(0, 8 - pf.length)]), pic = wheelSvg2(L.map((k) => G[k].n), L.length % 4 === 1 ? COL.slice(0, 3) : COL), extra = S.rules.length ? '<div class="rules"><b>Règles en cours</b>'.concat(S.rules.map((r) => "<div>".concat(E(r.t), "</div>")).join(""), "</div>") : "";
+    const PR = ["course", "baston", "fusee", "plinko", "saut", "bonneteau", "corde", "paripote", "roulette", "derby", "mma", "quip", "dessin"], pf = mix(ok.filter((k) => PR.includes(k))).slice(0, 4), L = mix([...pf, ...mix(ok.filter((k) => !pf.includes(k))).slice(0, 8 - pf.length)]), pic = wheelSvg2(L.map((k) => G[k].n), L.length % 4 === 1 ? COL.slice(0, 3) : COL), extra = S.rules.length ? '<div class="rules"><b>Règles en cours</b>'.concat(S.rules.map((r) => "<div>".concat(E(r.t), "</div>")).join(""), "</div>") : "";
     save();
     await ask([p], { t: "À toi, ".concat(N(p)), s, pic, extra, b: [["go", "Tourner la roue", "go"]] });
     C.who = [];
@@ -1042,6 +1125,100 @@ var __objRest = (source, exclude) => {
     result({ t, win: ok.length, s: ok.length ? "Bien vu : ".concat(ok.map(N).join(", ")) : "Personne n’y croyait.", d: I.filter((i) => A[i] !== w).map((i) => [i, sip(s)]), c: ok.map((i) => [i, gain]) });
   };
   const GOB = '<svg class="gb" viewBox="0 0 100 110" aria-hidden="true"><path d="M20 8h60l14 96H6z" fill="#e0213f"/><path d="M62 8h18l14 96H70z" fill="#a8102a"/><path d="M20 8h60l2 12H18z" fill="#ff6b80"/><path d="M8 88h84l2 16H6z" fill="#fff1d6"/><path d="M12 62h76" stroke="#ffc62e" stroke-width="5"/></svg>', ROCK = '<svg viewBox="0 0 90 90" aria-hidden="true"><g transform="rotate(45 45 45)"><path class="flm" d="M34 70l11 24 11-24z" fill="#ffc62e"/><path d="M28 50L14 72l16-4zM62 50l14 22-16-4z" fill="#e0213f"/><path d="M45 2q20 20 17 66H28Q25 22 45 2z" fill="#fff1d6"/><path d="M45 2q20 20 17 66H50Q56 30 45 2z" fill="#e3cfa6"/><circle cx="45" cy="34" r="9" fill="#21b8a6" stroke="#2a0a10" stroke-width="3"/></g></svg>';
+  async function race(L) {
+    const n = L.length, x = L.map(() => 0), z = L.map(() => 0), nm = (k) => L[k].n;
+    info({ t: "Prêts ?", extra: '<div class="track">'.concat(L.map((l) => '<div class="lane" style="height:'.concat((50 / Math.max(4, n)).toFixed(1), 'vmin">').concat(SP[l.sp], "<span>").concat(E(l.lab), "</span></div>")).join(""), '</div><p class="cm" id="cm">Ils tiennent à peine debout.</p>') });
+    const v = $("stage").querySelectorAll(".lane svg"), h = $("stage").querySelector("h2"), cm = $("cm");
+    await wait(1900);
+    splash("Allez !");
+    h.textContent = "Allez !";
+    let w = -1, cd = 2;
+    while (w < 0) {
+      x.forEach((_, k) => {
+        if (z[k] > 0) {
+          z[k]--;
+          if (!z[k]) v[k].setAttribute("class", "");
+          return;
+        }
+        x[k] += 1 + Math.random() * 6;
+      });
+      if (--cd < 0 && Math.random() < 0.55) {
+        cd = 2;
+        const k = R(n), e = R(5);
+        if (!z[k]) {
+          if (e === 0) {
+            z[k] = 3;
+            v[k].setAttribute("class", "fell");
+            cm.textContent = nm(k) + pick([" se vautre !", " embrasse le bitume !", " trébuche sur sa paille !", " glisse sur une olive !"]);
+            beep(90, 0.2, "sawtooth", 0.15);
+          } else if (e === 1) {
+            x[k] = Math.max(0, x[k] - 13);
+            cm.textContent = nm(k) + pick([" part à l’envers !", " a oublié son manteau !", " retourne au bar !", " a vu son ex !"]);
+          } else if (e === 2) {
+            x[k] += 12;
+            v[k].setAttribute("class", "fast");
+            z[k] = 1;
+            cm.textContent = nm(k) + pick([" voit des cacahuètes !", " passe la cinquième !", " se fait courser par un pigeon !", " sent l’odeur du kebab !"]);
+            beep(900, 0.2);
+          } else if (e === 3) {
+            z[k] = 4;
+            v[k].setAttribute("class", "slp");
+            cm.textContent = nm(k) + pick([" fait une sieste.", " répond à un message.", " refait le monde avec un poteau.", " s’arrête faire pipi.", " cherche ses clés."]);
+          } else {
+            const j = (k + 1) % n;
+            [x[k], x[j]] = [x[j], x[k]];
+            cm.textContent = "".concat(nm(k), " et ").concat(nm(j), " se rentrent dedans !");
+            beep(150, 0.2, "square");
+          }
+        }
+      }
+      beep(180 + R(90), 0.05, "square", 0.05);
+      const m = Math.max(...x);
+      if (m >= 84) w = x.indexOf(m);
+      v.forEach((e, k) => e.style.left = Math.min(x[k], 88) + "%");
+      await wait(400);
+    }
+    h.textContent = nm(w) + " gagne !";
+    splash(nm(w) + " !");
+    winS();
+    await wait(1500);
+    return { w, last: x.indexOf(Math.min(...x)) };
+  }
+  const ring = (X, sm) => '<div class="arena '.concat(sm ? "sm" : "", '">').concat([0, 1].map((k) => '<div class="fgt f'.concat(k, '" id="ft').concat(k, '"><span>').concat(E(X[k].n), '</span><div class="hp"><i id="hp').concat(k, '" style="width:100%"></i></div>').concat(SP[X[k].sp], "</div>")).join('<b class="vsb">VS</b>'), "</div>");
+  async function fight(X, A) {
+    const hp = [100, 100], who = (k) => Object.keys(A).filter((i) => A[i] === k).map((i) => N(+i)).join(", ") || "personne";
+    info({ t: "En garde !", extra: ring(X) + '<p class="cm" id="cm">Pour '.concat(E(X[0].n), " : ").concat(E(who(0)), " · Pour ").concat(E(X[1].n), " : ").concat(E(who(1)), "</p>") });
+    await wait(2300);
+    splash("FIGHT !");
+    await wait(1200);
+    $("stage").querySelector("h2").textContent = "";
+    while (hp[0] > 0 && hp[1] > 0) {
+      const k = R(2), o = 1 - k, miss = Math.random() < 0.15, cr = Math.random() < 0.15, d = miss ? 0 : cr ? 35 : 9 + R(14);
+      hp[o] = Math.max(0, hp[o] - d);
+      const F = $("ft" + k), O = $("ft" + o);
+      F.classList.add("atk");
+      await wait(170);
+      if (!miss) {
+        O.classList.add("hit");
+        $("hp" + o).style.width = hp[o] + "%";
+        beep(cr ? 70 : 140 + R(80), 0.18, "sawtooth", 0.2);
+        if (cr) shake();
+      }
+      $("cm").textContent = miss ? "".concat(X[k].n, " ").concat(pick(["tape dans le vide", "glisse sur une cacahuète", "frappe un tabouret", "a oublié pourquoi il est là", "salue le public"]), "…") : cr ? "COUP CRITIQUE ! ".concat(X[k].n, " ").concat(pick(["sort la bouteille", "fait un salto", "cogne avec un sous-bock", "lance un tabouret"]), " !") : "".concat(X[k].n, " ").concat(pick(["met une claque", "lance un glaçon", "donne un coup de paille", "fait un croche-pied", "crache une olive", "mord", "insulte sa mousse", "sort un uppercut", "tire les cheveux", "chatouille"]));
+      await wait(330);
+      F.classList.remove("atk");
+      O.classList.remove("hit");
+      await wait(480);
+    }
+    const w = hp[0] > 0 ? 0 : 1;
+    $("ft" + (1 - w)).classList.add("ko");
+    $("ft" + w).classList.add("win");
+    await wait(500);
+    splash("K.-O. !");
+    winS();
+    await wait(1500);
+    return w;
+  }
   const board = (d) => '<div class="boire n'.concat(Math.min(7, d.length), '">').concat(d.slice(0, 12).map(([i, n], k) => '<div style="animation-delay:'.concat(k * 0.12, 's">').concat(SP[RUN[i % 4][0]], "<b>").concat(n, "</b><span>").concat(E(N(i)), "</span></div>")).join(""), "</div>");
   const say = (t) => '<div class="sheet"><p class="big">'.concat(E(t), "</p></div>");
   const bets = (p) => {
@@ -1139,63 +1316,8 @@ var __objRest = (source, exclude) => {
       }
     } },
     course: { n: "Course de verres", r: "Chacun parie sur un verre bourré. Ils tombent, reculent, s’endorment. Les gagnants empochent 3 jetons, les autres boivent.", async f() {
-      const A = await each(all(), { t: "Ton champion ?", b: RUN.map((r, i) => [i, r[1], "", r[0]]) }), x = [0, 0, 0, 0], z = [0, 0, 0, 0], nm = (k) => RUN[k][1];
-      info({ t: "Prêts ?", extra: '<div class="track">'.concat(RUN.map((r, k) => '<div class="lane">'.concat(SP[r[0]], "<span>").concat(Object.keys(A).filter((i) => A[i] === k).map((i) => E(N(+i))).join(", "), "</span></div>")).join(""), '</div><p class="cm" id="cm">Ils tiennent à peine debout.</p>') });
-      const v = $("stage").querySelectorAll(".lane svg"), h = $("stage").querySelector("h2"), cm = $("cm");
-      await wait(1400);
-      splash("Allez !");
-      h.textContent = "Allez !";
-      let w = -1, cd = 2;
-      while (w < 0) {
-        x.forEach((_, k) => {
-          if (z[k] > 0) {
-            z[k]--;
-            if (!z[k]) v[k].setAttribute("class", "");
-            return;
-          }
-          x[k] += 1 + Math.random() * 6;
-        });
-        if (--cd < 0 && Math.random() < 0.5) {
-          cd = 2;
-          const k = R(4), e = R(5);
-          if (!z[k]) {
-            if (e === 0) {
-              z[k] = 3;
-              v[k].setAttribute("class", "fell");
-              cm.textContent = nm(k) + pick([" se vautre !", " embrasse le bitume !", " trébuche sur sa paille !"]);
-              beep(90, 0.2, "sawtooth", 0.15);
-            } else if (e === 1) {
-              x[k] = Math.max(0, x[k] - 13);
-              cm.textContent = nm(k) + pick([" part à l’envers !", " a oublié son manteau !", " retourne au bar !"]);
-            } else if (e === 2) {
-              x[k] += 12;
-              v[k].setAttribute("class", "fast");
-              z[k] = 1;
-              cm.textContent = nm(k) + pick([" voit des cacahuètes !", " passe la cinquième !", " se fait courser par son ex !"]);
-              beep(900, 0.2);
-            } else if (e === 3) {
-              z[k] = 4;
-              v[k].setAttribute("class", "slp");
-              cm.textContent = nm(k) + pick([" fait une sieste.", " répond à un message.", " refait le monde avec un poteau."]);
-            } else {
-              const j = (k + 1) % 4;
-              [x[k], x[j]] = [x[j], x[k]];
-              cm.textContent = "".concat(nm(k), " et ").concat(nm(j), " se rentrent dedans !");
-              beep(150, 0.2, "square");
-            }
-          }
-        }
-        beep(180 + R(90), 0.05, "square", 0.05);
-        const m = Math.max(...x);
-        if (m >= 84) w = x.indexOf(m);
-        v.forEach((e, k) => e.style.left = Math.min(x[k], 88) + "%");
-        await wait(400);
-      }
-      h.textContent = nm(w) + " gagne !";
-      splash(nm(w) + " !");
-      winS();
-      await wait(1500);
-      betEnd(A, w, nm(w) + " gagne !", 3, 1);
+      const A = await each(all(), { t: "Ton champion ?", b: RUN.map((r, i) => [i, r[1], "", r[0]]) }), { w } = await race(RUN.map((r, k) => ({ n: r[1], sp: r[0], lab: Object.keys(A).filter((i) => A[i] === k).map((i) => N(+i)).join(", ") })));
+      betEnd(A, w, RUN[w][1] + " gagne !", 3, 1);
     } },
     des: { n: "Duel de dés", r: "Deux dés chacun. Le perdant boit la différence et lâche 2 jetons.", async f(p) {
       const o = other(p), r = () => 1 + R(6), pic = (a2, b2) => '<div class="dice"><div>'.concat(die(a2[0])).concat(die(a2[1]), "<br>").concat(E(N(p)), "</div><div>").concat(die(b2[0])).concat(die(b2[1]), "<br>").concat(E(N(o)), "</div></div>"), a = [r(), r()], b = [r(), r()];
@@ -1491,40 +1613,8 @@ var __objRest = (source, exclude) => {
       result({ t: "Trop lent !", s: o, d: Object.keys(c).filter((i) => c[i] === m).map((i) => [+i, sip(2)]) });
     } },
     baston: { n: "Baston de verres", r: "Deux verres se tapent dessus. Parie sur le vainqueur : 3 jetons si tu as raison, 2 gorgées sinon.", async f() {
-      const [a, b] = mix([0, 1, 2, 3]), X = [RUN[a], RUN[b]], hp = [100, 100], bar = () => [0, 1].map((k) => '<div class="fgt f'.concat(k, '" id="ft').concat(k, '"><span>').concat(X[k][1], '</span><div class="hp"><i id="hp').concat(k, '" style="width:100%"></i></div>').concat(SP[X[k][0]], "</div>")).join('<b class="vsb">VS</b>');
-      const A = await each(all(), { t: "Qui va gagner ?", extra: '<div class="arena sm">'.concat(bar(), "</div>"), b: X.map((r, k) => [k, r[1], "", r[0]]) }), who = (k) => Object.keys(A).filter((i) => A[i] === k).map((i) => N(+i)).join(", ") || "personne";
-      info({ t: "En garde !", extra: '<div class="arena">'.concat(bar(), '</div><p class="cm" id="cm">').concat(E(X[0][1]), " : ").concat(E(who(0)), " · ").concat(E(X[1][1]), " : ").concat(E(who(1)), "</p>") });
-      await wait(2200);
-      splash("FIGHT !");
-      await wait(1200);
-      const h = $("stage").querySelector("h2");
-      h.textContent = "";
-      while (hp[0] > 0 && hp[1] > 0) {
-        const k = R(2), o = 1 - k, miss = Math.random() < 0.15, cr = Math.random() < 0.15, d = miss ? 0 : cr ? 35 : 9 + R(14);
-        hp[o] = Math.max(0, hp[o] - d);
-        const F = $("ft" + k), O = $("ft" + o);
-        F.classList.add("atk");
-        await wait(170);
-        if (!miss) {
-          O.classList.add("hit");
-          $("hp" + o).style.width = hp[o] + "%";
-          beep(cr ? 70 : 140 + R(80), 0.18, "sawtooth", 0.2);
-          if (cr) shake();
-        }
-        $("cm").textContent = miss ? "".concat(X[k][1], " ").concat(pick(["tape dans le vide", "glisse sur une cacahuète", "frappe un tabouret", "a oublié pourquoi il est là"]), "…") : cr ? "COUP CRITIQUE ! ".concat(X[k][1], " ").concat(pick(["sort la bouteille", "fait un salto", "l’assomme avec un sous-bock"]), " !") : "".concat(X[k][1], " ").concat(pick(["met une claque", "lance un glaçon", "donne un coup de paille", "fait un croche-pied", "crache une olive", "mord", "insulte sa mousse", "sort un uppercut"]));
-        await wait(330);
-        F.classList.remove("atk");
-        O.classList.remove("hit");
-        await wait(480);
-      }
-      const w = hp[0] > 0 ? 0 : 1;
-      $("ft" + (1 - w)).classList.add("ko");
-      $("ft" + w).classList.add("win");
-      await wait(500);
-      splash("K.-O. !");
-      winS();
-      await wait(1500);
-      betEnd(A, w, X[w][1] + " gagne !", 3, 2);
+      const X = mix(RUN).slice(0, 2).map((r) => ({ n: r[1], sp: r[0] })), A = await each(all(), { t: "Qui va gagner ?", extra: ring(X, 1), b: X.map((x, k) => [k, x.n, "", x.sp]) }), w = await fight(X, A);
+      betEnd(A, w, X[w].n + " gagne !", 3, 2);
     } },
     fusee: { n: "La fusée", r: "Le multiplicateur grimpe : plus tu attends, plus tu gagnes. Saute avant l’explosion pour gagner. Trop gourmand : tu bois. Le dernier à avoir sauté distribue.", can: () => online().length > 1, async f() {
       const W = online(), T = 2600 + Math.min(12500, -Math.log(1 - Math.random()) * 5200), J = {};
@@ -1674,6 +1764,123 @@ var __objRest = (source, exclude) => {
       const r = await vote(p, "Alors, réussi ?", "Réussi", "Raté");
       result({ t: r ? "Il l’a fait !" : "Quelle honte", win: 1, s: t, d: [...I.filter((i) => !!A[i] !== r).map((i) => [i, sip(2)]), ...r ? [] : [[p, sip(1)]]], c: [...I.filter((i) => !!A[i] === r).map((i) => [i, 2]), ...r ? [[p, 4]] : []] });
     } },
+    derby: { n: "Le derby des potes", r: "Cette fois, c’est vous qui courez, bourrés. Parie sur un pote. Bon pari : 3 jetons. Le dernier de la course boit.", async f() {
+      const Rn = mix(all()).slice(0, 6), A = await each(all(), { t: "Qui va gagner la course ?", b: Rn.map((i, k) => [k, N(i), "", RUN[i % 4][0]]) }), L = Rn.map((i, k) => ({ n: N(i), sp: RUN[i % 4][0], lab: "".concat(N(i)).concat(Object.keys(A).some((j) => A[j] === k) ? " ← " + Object.keys(A).filter((j) => A[j] === k).map((j) => N(+j)).join(", ") : "") })), { w, last } = await race(L), I = Object.keys(A).map(Number), D2 = {};
+      I.filter((i) => A[i] !== w).forEach((i) => D2[i] = sip(1));
+      D2[Rn[last]] = (D2[Rn[last]] || 0) + 1;
+      const c = {};
+      I.filter((i) => A[i] === w).forEach((i) => c[i] = 3);
+      c[Rn[w]] = (c[Rn[w]] || 0) + 2;
+      result({ t: L[w].n + " gagne !", win: 1, s: "".concat(L[last].n, " arrive bon dernier."), d: Object.keys(D2).map((i) => [+i, D2[i]]), c: Object.keys(c).map((i) => [+i, c[i]]) });
+    } },
+    mma: { n: "Baston de potes", r: "Deux d’entre vous montent sur le ring. Pariez sur le vainqueur. Le K.-O. boit, avec tous ceux qui ont misé sur lui.", async f() {
+      const [a, b] = mix(all()), X = [a, b].map((i) => ({ n: N(i), sp: RUN[i % 4][0] }));
+      if (X[0].sp === X[1].sp) X[1].sp = RUN[(b + 1) % 4][0];
+      const A = await each(all(), { t: "Qui va gagner ?", extra: ring(X, 1), b: X.map((x, k) => [k, x.n, "", x.sp]) }), w = await fight(X, A), l = 1 - w, F = [a, b], I = Object.keys(A).map(Number), S_ = new Set(I.filter((i) => A[i] === l));
+      S_.add(F[l]);
+      const G_ = new Set(I.filter((i) => A[i] === w));
+      G_.add(F[w]);
+      result({ t: X[w].n + " est champion !", win: 1, s: "".concat(X[l].n, " dort sur le ring."), d: [...S_].map((i) => [i, sip(i === F[l] ? 2 : 1)]), c: [...G_].map((i) => [i, i === F[w] ? 3 : 2]) });
+    } },
+    quip: { n: "La meilleure vanne", r: "Complète la phrase sur ton téléphone. La table vote pour la plus drôle, sans savoir qui l’a écrite. Zéro vote : tu bois.", can: () => online().length > 2, async f() {
+      const q2 = draw("qp", QUIP), W = online(), A = await each(W, { t: "Fais-les rire", s: q2, k: "txt", b: [], pic: say(q2) }), I = mix(Object.keys(A).map(Number));
+      if (I.length < 2) return next2();
+      const li = (f) => '<div class="ans">'.concat(I.map((i, k) => "<p>".concat(f(i, k), "</p>")).join(""), "</div>"), by = {};
+      W.forEach((i) => by[i] = { b: I.filter((j) => j !== i).map((j) => [j, A[j]]) });
+      const Vt = await each(W.filter((i) => by[i].b.length), { t: "La plus drôle ?", s: q2, extra: li((i) => E(A[i])), by, b: I.map((j) => [j, A[j]]) }), c = {};
+      I.forEach((i) => c[i] = 0);
+      Object.values(Vt).forEach((v) => c[v]++);
+      info({ t: q2, extra: li((i) => "".concat(E(A[i]), "<b>").concat(E(N(i)), " : ").concat(c[i], "</b>")) });
+      winS();
+      await wait(5e3);
+      const m = Math.max(...I.map((i) => c[i])), lo2 = Math.min(...I.map((i) => c[i])), wn = I.filter((i) => c[i] === m);
+      result({ t: "".concat(wn.map(N).join(" et "), " : roi du rire"), win: 1, s: "« ".concat(A[wn[0]], " »"), d: m > lo2 ? I.filter((i) => c[i] === lo2).map((i) => [i, sip(2)]) : I.map((i) => [i, 1]), c: wn.map((i) => [i, 3]), g: [wn[0], sip(2)] });
+    } },
+    confess: { n: "La confession anonyme", r: "Chacun écrit un secret sur son téléphone. Un seul sort au hasard. Trouvez qui l’a écrit.", can: () => online().length > 2, async f() {
+      const q2 = draw("cf", CONFESS), W = online(), A = await each(W, { t: "En secret", s: q2, k: "txt", b: [], pic: say(q2) }), I = Object.keys(A).map(Number);
+      if (I.length < 2) return next2();
+      info({ t: "Le prêtre pioche…", s: "Un seul secret va sortir." });
+      for (let i = 0; i < 8; i++) {
+        beep(250 + i * 40, 0.08);
+        await wait(260);
+      }
+      const a = pick(I), t = "« ".concat(A[a], " »");
+      splash("Aïe…");
+      await wait(1200);
+      const Vt = await each(W, { t: "Qui a écrit ça ?", ps: t, pic: say(t), b: W.map((i) => [i, N(i)]) });
+      info({ t: "C’était…", pic: say(t) });
+      await wait(1900);
+      splash(N(a) + " !");
+      await wait(1400);
+      const V2 = Object.keys(Vt).map(Number).filter((i) => i !== a), ok = V2.filter((i) => Vt[i] === a), no = V2.filter((i) => Vt[i] !== a);
+      result(ok.length ? { t: "".concat(N(a), " est démasqué"), win: 1, s: t, d: [...no.map((i) => [i, sip(1)]), [a, sip(2)]], c: ok.map((i) => [i, 2]) } : { t: "".concat(N(a), ", crime parfait"), win: 1, s: t, d: no.map((i) => [i, sip(1)]), c: [[a, 4]], g: [a, sip(2)] });
+    } },
+    dessin: { n: "Picasso bourré", r: "Dessine le mot secret sur ton téléphone, il apparaît en direct sur la télé. La table a 60 secondes pour trouver.", can: (p) => onl(p) && np() > 2, async f(p) {
+      const w = draw("ds", DESSIN), pts = [], pr = ask([p], { t: "".concat(N(p), " dessine"), s: "Criez vos réponses !", ps: "Dessine : ".concat(w), k: "draw", pic: '<svg class="tvd" viewBox="0 0 100 100"><path id="tvd" d="" fill="none" stroke="#2a0a10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', extra: BAR(60), b: [["ok", "Trouvé !", "go"], ["n", "Personne n’a trouvé"]] });
+      const path = () => {
+        let d = "", u = 1;
+        for (let i = 0; i + 1 < pts.length; i += 2) {
+          const x2 = pts[i], y = pts[i + 1];
+          if (x2 == null || x2 < 0) {
+            u = 1;
+            continue;
+          }
+          d += (u ? "M" : "L") + x2 + " " + y + (u ? "l.1 0" : "");
+          u = 0;
+        }
+        return d;
+      };
+      C.dr = (o) => {
+        if (!Array.isArray(o.p) || o.p.length > 400 || !(o.s >= 0 && o.s < 9e3)) return;
+        o.p.forEach((v2, j) => pts[o.s + j] = Math.max(-1, Math.min(100, +v2 || 0)));
+        const e = $("tvd");
+        if (e) e.setAttribute("d", path());
+      };
+      const [, v] = await pr;
+      const pic = '<svg class="tvd" viewBox="0 0 100 100"><path d="'.concat(path(), '" fill="none" stroke="#2a0a10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      if (v === "n") return result({ t: "Un chef-d’œuvre incompris", s: "C’était : ".concat(w), pic, d: [[p, sip(2)]] });
+      const [, x] = await ask([p], { t: "Qui a trouvé ?", pic, b: all().filter((i) => i !== p).map((i) => [i, N(i)]) });
+      result({ t: "Trouvé !", win: 1, s: "C’était : ".concat(w, ". Les autres boivent."), pic, c: [[p, 2], [x, 2]], d: all().filter((i) => i !== p && i !== x).map((i) => [i, 1]) });
+    } },
+    mytho: { n: "Le détecteur de mythos", r: "Réponds à la question. Notre machine, très scientifique, décide si tu mens.", async f(p) {
+      const q2 = fill(draw("my", MYTHO), p, other(p)), g = '<svg class="gau" viewBox="0 0 200 118"><path d="M20 100A80 80 0 0 1 100 20" fill="none" stroke="#19a463" stroke-width="26"/><path d="M100 20A80 80 0 0 1 180 100" fill="none" stroke="#e0213f" stroke-width="26"/><g id="ndl"><path d="M95 100L100 28 105 100z" fill="#fff1d6"/></g><circle cx="100" cy="100" r="11" fill="#ffc62e"/></svg>';
+      const [, v] = await ask([p], { t: N(p), ps: q2, pic: say(q2), b: [["Oui", "Oui", "go"], ["Non", "Non", "go"]] });
+      info({ t: "Analyse en cours…", s: "".concat(N(p), " répond : ").concat(v), pic: g });
+      const e = $("ndl"), T = ["Mesure de la sueur…", "Écoute du foie…", "Lecture des pupilles…", "Appel à sa mère…", "Calcul du taux de mauvaise foi…"];
+      for (let i = 0; i < 18; i++) {
+        e.style.transform = "rotate(".concat(R(150) - 75, "deg)");
+        beep(300 + R(700), 0.05, "square", 0.05);
+        if (i % 4 === 0) $("stage").querySelector(".txt").textContent = mix(T)[0];
+        await wait(230);
+      }
+      const lie = Math.random() < 0.55, pc2 = 71 + R(29);
+      e.style.transform = "rotate(".concat(lie ? 45 + R(28) : -45 - R(28), "deg)");
+      await wait(700);
+      splash(lie ? "MYTHO !" : "VÉRITÉ !");
+      await wait(1300);
+      result(__spreadValues({ t: lie ? "Mytho à ".concat(pc2, " %") : "Honnête à ".concat(pc2, " %"), win: !lie, s: "".concat(q2, " — ").concat(v, ". La machine a parlé, aucun recours.") }, lie ? { d: [[p, sip(2)]] } : { c: [[p, 2]], g: [p, sip(2)] }));
+    } },
+    tribunal: { n: "Le tribunal", r: "Un accusé tiré au sort, un crime absurde. Il a 25 secondes pour se défendre, la table vote.", can: () => np() > 2, async f() {
+      info({ t: "La cour appelle…" });
+      for (let i = 0; i < 12; i++) {
+        $("stage").querySelector("h2").textContent = N(pick(all()));
+        beep(300, 0.05, "square", 0.06);
+        await wait(80 + i * 18);
+      }
+      const a = pick(all());
+      splash(N(a) + " !");
+      await wait(1300);
+      const k = fill(draw("tr", CRIME), a, other(a));
+      await ask([a], { t: "".concat(N(a), ", défends-toi"), ps: "Tu es accusé ".concat(k), pic: say("Accusé ".concat(k)), extra: BAR(25), b: [["ok", "J’ai fini ma plaidoirie", "go"]] });
+      const g = await vote(a, "".concat(N(a), " est…"), "Coupable", "Innocent");
+      splash(g ? "COUPABLE !" : "INNOCENT !");
+      for (let i = 0; i < 3; i++) {
+        beep(110, 0.15, "square", 0.2);
+        await wait(280);
+      }
+      await wait(500);
+      result(g ? { t: "Coupable !", s: "".concat(N(a), ", condamné pour s’être rendu coupable ").concat(k), d: [[a, sip(3)]] } : { t: "Innocent !", win: 1, s: "Les faux témoins boivent.", c: [[a, 3]], d: all().filter((i) => i !== a).map((i) => [i, 1]) });
+    } },
     regle: { n: "Nouvelle règle", r: "Une règle s’ajoute pour deux tours de table. Tout le monde surveille tout le monde.", async f(p) {
       const t = fill(draw("r", REGLE), p, other(p));
       S.rules = [...S.rules, { t, u: S.turn + np() * 2 }].slice(-3);
@@ -1726,7 +1933,7 @@ var __objRest = (source, exclude) => {
   }
   let lastCmd = 0;
   const chef = () => S.players.findIndex((p, i) => onl(i));
-  const gifts = /* @__PURE__ */ new Set(), okv = (c, v) => c.k === "seq" ? typeof v === "string" && /^[0-3]{1,9}$/.test(v) : "rx tap stop".includes(c.k || "-") ? Number.isFinite(v) && v >= 0 : c.b.some((b) => b[0] === v && !b[4]);
+  const gifts = /* @__PURE__ */ new Set(), okv = (c, v) => c.k === "txt" ? typeof v === "string" && v.length > 0 && v.length <= 70 : c.k === "seq" ? typeof v === "string" && /^[0-3]{1,9}$/.test(v) : "rx tap stop".includes(c.k || "-") ? Number.isFinite(v) && v >= 0 : c.b.some((b) => b[0] === v && !b[4]);
   const gift = (i, j) => {
     chips(i, -5);
     P(i).o = (P(i).o || 0) + 3;
